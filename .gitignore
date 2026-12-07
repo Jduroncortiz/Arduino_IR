@@ -1,0 +1,13 @@
+# Build outputs
+.pio/
+build/
+*.bin
+*.elf
+*.hex
+*.map
+
+# IDE & OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
