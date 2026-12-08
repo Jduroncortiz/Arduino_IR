@@ -1,0 +1,47 @@
+name: Firmware Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    name: PlatformIO (ESP32 & Uno)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO packages & toolchains
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio
+          key: ${{ runner.os }}-pio-${{ hashFiles('platformio.ini') }}
+
+      - name: Install PlatformIO Core
+        run: |
+          python -m pip install --upgrade pip
+          pip install platformio
+
+      - name: Compile ir_signal_recorder & ir_hvac_controller (esp32dev + uno)
+        run: pio run
+
+      - name: Upload compiled firmware binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: arduino-ir-firmware-binaries
+          path: |
+            .pio/build/esp32dev_recorder/firmware.bin
+            .pio/build/uno_recorder/firmware.hex
+            .pio/build/esp32dev_controller/firmware.bin
+            .pio/build/uno_controller/firmware.hex
