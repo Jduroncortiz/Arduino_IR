@@ -33,15 +33,25 @@ jobs:
           python -m pip install --upgrade pip
           pip install platformio
 
-      - name: Compile ir_signal_recorder & ir_hvac_controller (esp32dev + uno)
-        run: pio run
+      - name: Compile ir_signal_recorder (esp32dev & uno)
+        env:
+          PLATFORMIO_SRC_DIR: ir_signal_recorder
+        run: |
+          pio run -e esp32dev -e uno
+          mkdir -p dist
+          cp .pio/build/esp32dev/firmware.bin dist/ir_signal_recorder_esp32dev.bin
+          cp .pio/build/uno/firmware.hex dist/ir_signal_recorder_uno.hex
+
+      - name: Compile ir_hvac_controller (esp32dev & uno)
+        env:
+          PLATFORMIO_SRC_DIR: ir_hvac_controller
+        run: |
+          pio run -e esp32dev -e uno
+          cp .pio/build/esp32dev/firmware.bin dist/ir_hvac_controller_esp32dev.bin
+          cp .pio/build/uno/firmware.hex dist/ir_hvac_controller_uno.hex
 
       - name: Upload compiled firmware binaries
         uses: actions/upload-artifact@v4
         with:
           name: arduino-ir-firmware-binaries
-          path: |
-            .pio/build/esp32dev_recorder/firmware.bin
-            .pio/build/uno_recorder/firmware.hex
-            .pio/build/esp32dev_controller/firmware.bin
-            .pio/build/uno_controller/firmware.hex
+          path: dist/*

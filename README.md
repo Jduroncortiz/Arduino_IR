@@ -56,11 +56,11 @@ Developed as the hardware bring-up and protocol-capture testbench powering the n
 [`platformio.ini`](platformio.ini) pins `z3t0/IRremote @ ^4.4.3` and compiles both sketches across `esp32dev` and `uno` targets:
 
 ```bash
-# Compile all 4 firmware targets (esp32dev_recorder, uno_recorder, esp32dev_controller, uno_controller)
-pio run
+# Compile ir_signal_recorder for ESP32 and Arduino Uno
+PLATFORMIO_SRC_DIR=ir_signal_recorder pio run -e esp32dev -e uno
 
-# Or flash a specific target environment
-pio run -e esp32dev_controller -t upload
+# Compile ir_hvac_controller for ESP32 and Arduino Uno
+PLATFORMIO_SRC_DIR=ir_hvac_controller pio run -e esp32dev -e uno
 ```
 
 ---
