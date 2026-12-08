@@ -3,8 +3,12 @@ name: Firmware Build
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -55,3 +59,17 @@ jobs:
         with:
           name: arduino-ir-firmware-binaries
           path: dist/*
+
+      - name: Attach compiled ESP32 .bin & Uno .hex binaries to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          for i in 1 2 3 4 5; do
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" dist/* --clobber
+              break
+            fi
+            sleep 3
+          done
