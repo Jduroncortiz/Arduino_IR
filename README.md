@@ -1,5 +1,6 @@
 # Arduino / ESP32 38 kHz Infrared Protocol Analyzer & HVAC Transmitter
 
+[![Firmware Build](https://github.com/Jduroncortiz/Arduino_IR/actions/workflows/ci.yml/badge.svg)](https://github.com/Jduroncortiz/Arduino_IR/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Targets: ESP32 & AVR](https://img.shields.io/badge/Targets-ESP32%20%2F%20Arduino%20AVR-00979D.svg)](platformio.ini)
 [![Carrier: 38 kHz IR](https://img.shields.io/badge/Modulation-38%20kHz%20Pulse%20Distance-f59e0b.svg)](ir_hvac_controller/airco_ir_codes.h)
@@ -52,7 +53,15 @@ Developed as the hardware bring-up and protocol-capture testbench powering the n
 
 ### Option B: PlatformIO
 
-[`platformio.ini`](platformio.ini) pins `z3t0/IRremote @ ^4.4.3` for both `esp32dev` and `uno` targets without vendoring third-party library sources into the repository.
+[`platformio.ini`](platformio.ini) pins `z3t0/IRremote @ ^4.4.3` and compiles both sketches across `esp32dev` and `uno` targets:
+
+```bash
+# Compile ir_signal_recorder for ESP32 and Arduino Uno
+PLATFORMIO_SRC_DIR=ir_signal_recorder pio run -e esp32dev -e uno
+
+# Compile ir_hvac_controller for ESP32 and Arduino Uno
+PLATFORMIO_SRC_DIR=ir_hvac_controller pio run -e esp32dev -e uno
+```
 
 ---
 

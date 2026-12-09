@@ -1,0 +1,75 @@
+name: Firmware Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: PlatformIO (ESP32 & Uno)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO packages & toolchains
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio
+          key: ${{ runner.os }}-pio-${{ hashFiles('platformio.ini') }}
+
+      - name: Install PlatformIO Core
+        run: |
+          python -m pip install --upgrade pip
+          pip install platformio
+
+      - name: Compile ir_signal_recorder (esp32dev & uno)
+        env:
+          PLATFORMIO_SRC_DIR: ir_signal_recorder
+        run: |
+          pio run -e esp32dev -e uno
+          mkdir -p dist
+          cp .pio/build/esp32dev/firmware.bin dist/ir_signal_recorder_esp32dev.bin
+          cp .pio/build/uno/firmware.hex dist/ir_signal_recorder_uno.hex
+
+      - name: Compile ir_hvac_controller (esp32dev & uno)
+        env:
+          PLATFORMIO_SRC_DIR: ir_hvac_controller
+        run: |
+          pio run -e esp32dev -e uno
+          cp .pio/build/esp32dev/firmware.bin dist/ir_hvac_controller_esp32dev.bin
+          cp .pio/build/uno/firmware.hex dist/ir_hvac_controller_uno.hex
+
+      - name: Upload compiled firmware binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: arduino-ir-firmware-binaries
+          path: dist/*
+
+      - name: Attach compiled ESP32 .bin & Uno .hex binaries to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          for i in 1 2 3 4 5; do
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" dist/* --clobber
+              break
+            fi
+            sleep 3
+          done
